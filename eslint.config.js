@@ -16,4 +16,13 @@ export default defineConfig([
     eslint.configs.recommended,
     tseslint.configs.strictTypeChecked,
     tseslint.configs.stylisticTypeChecked,
+    {
+        files: ['**/*.spec.ts'],
+        plugins: {
+            vitest,
+        },
+        rules: {
+            ...vitest.configs.recommended.rules,
+        },
+    },
 ]);
