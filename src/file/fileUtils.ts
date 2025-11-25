@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { parseRows, print } from '../utils.js';
+import { parseRows, print, validateISBN } from '../utils.js';
 
 const extractYear = (row: string) => Number(row.split('/')[3] ?? 0);
 
@@ -13,13 +13,15 @@ const getInvalidRows = (rows: string[]): string[] => {
         const parts = row.split('/');
 
         if (parts.length !== 4) return true;
-
         if (parts.some((part) => part === '')) return true;
 
         const ISBN = parts[2];
         const year = parts[3];
 
-        return isNaN(Number(ISBN)) || isNaN(Number(year));
+        if (isNaN(Number(ISBN)) || isNaN(Number(year))) return true;
+        if (!validateISBN(ISBN)) return true;
+
+        return false;
     });
 };
 
@@ -53,8 +55,7 @@ export const validateRows = (rows: string[]) => {
 
     if (invalidRows.length > 0) {
         console.warn(
-            '⚠️ Unable to update the database because some rows are invalid. ' +
-                'Ensure that all items exist and that the ISBN and the publishing year are valid numbers.'
+            `⚠️ Unable to update the database because some rows are invalid. Ensure that all items exist, the ISBN is 10 or 13 digits, and the publishing year is a valid number.`
         );
 
         print('Invalid rows:');
@@ -116,7 +117,7 @@ export const listFileContent = (filePath: string): void => {
     try {
         const parsedRows = getParsedRows(filePath);
 
-        if (!parsedRows) {
+        if (parsedRows.length === 0) {
             print('\nLibrary is empty 😢 \n');
         } else {
             print('\n📚 Library Content:\n');

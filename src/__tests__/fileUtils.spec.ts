@@ -8,12 +8,13 @@ const MOCKINGBIRD = 'To Kill a Mockingbird/Harper Lee/9780061120084/1960';
 const EIGHTY_FOUR = '1984/George Orwell/9780451524935/1949';
 const BRAVE_NEW_WORLD = 'Brave New World/Aldous Huxley/9780060850524/1932';
 
+let consoleLogSpy: Mock;
 let consoleWarnSpy: Mock;
 let consoleErrorSpy: Mock;
 
 describe('fileUtils', () => {
     beforeEach(() => {
-        vi.spyOn(console, 'log').mockImplementation(() => {});
+        consoleLogSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
         consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
         consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     });
@@ -89,6 +90,7 @@ describe('fileUtils', () => {
                     'Unable to update the database because some rows are invalid.'
                 )
             );
+            expect(consoleLogSpy).toHaveBeenCalledWith(expect.stringContaining('Bad/Row/123/abc'));
         });
 
         it.each(['Incomplete/Row/12345', 'Item/Empty//12345', '///'])(
@@ -104,11 +106,12 @@ describe('fileUtils', () => {
                         'Unable to update the database because some rows are invalid.'
                     )
                 );
+                expect(consoleLogSpy).toHaveBeenCalledWith(expect.stringContaining(invalidRow));
             }
         );
 
         it('should return false when row has invalid year', () => {
-            const invalidRows = ['Another/Invalid/Row/x'];
+            const invalidRows = ['Some/Invalid/Row/x'];
             const result = validateRows(invalidRows);
 
             expect(result).toBe(false);
@@ -117,19 +120,25 @@ describe('fileUtils', () => {
                     'Unable to update the database because some rows are invalid.'
                 )
             );
-        });
-
-        it('should return false when row has invalid ISBN', () => {
-            const invalidRows = ['Another/Invalid/ISBN/1234'];
-            const result = validateRows(invalidRows);
-
-            expect(result).toBe(false);
-            expect(consoleWarnSpy).toHaveBeenCalledWith(
-                expect.stringContaining(
-                    'Unable to update the database because some rows are invalid.'
-                )
+            expect(consoleLogSpy).toHaveBeenCalledWith(
+                expect.stringContaining('Some/Invalid/Row/x')
             );
         });
+
+        it.each(['Some/Invalid/ISBN/1234', 'Some/Invalid/111111111/1234'])(
+            'should return false when row has invalid ISBN',
+            (invalidRow) => {
+                const result = validateRows([invalidRow]);
+
+                expect(result).toBe(false);
+                expect(consoleWarnSpy).toHaveBeenCalledWith(
+                    expect.stringContaining(
+                        'Unable to update the database because some rows are invalid.'
+                    )
+                );
+                expect(consoleLogSpy).toHaveBeenCalledWith(expect.stringContaining(invalidRow));
+            }
+        );
 
         it('should return true when input is empty', () => {
             const result = validateRows([]);

@@ -1,6 +1,6 @@
 import readline from 'readline';
 import { listFileContent, updateFile } from '../file/fileUtils.js';
-import { parseRows, print } from '../utils.js';
+import { parseRows, print, validateISBN } from '../utils.js';
 
 export const libraryBanner = `
 ██▓        ██▓    ▄▄▄▄       ██▀███      ▄▄▄          ██▀███     ▓██   ██▓
@@ -41,6 +41,10 @@ export const verticalTypewriter = async (text: string) => {
 export const validateNotEmpty = (v: string) => (v ? null : 'Input cannot be empty');
 
 export const validateNumber = (v: string) => (/^\d+$/.test(v) ? null : 'Please enter a number');
+
+export const validateISBNMessage = (isbn: string): string | null => {
+    return validateISBN(isbn) ? null : 'ISBN must be a number with exactly 10 or 13 digits';
+};
 
 export const validateMenuChoice = (v: string) =>
     ['1', '2', '3'].includes(v) ? null : 'Please enter 1, 2, or 3';
@@ -85,7 +89,7 @@ export const handleAddBook = async (rl: readline.Interface, filePath: string) =>
     console.clear();
     const title = await ask(rl, 'Book name: ', validateNotEmpty);
     const author = await ask(rl, 'Author: ', validateNotEmpty);
-    const ISBN = await ask(rl, 'ISBN: ', validateNumber);
+    const ISBN = await ask(rl, 'ISBN: ', validateISBNMessage);
     const year = await ask(rl, 'Publishing year: ', validateNumber);
 
     const newRow = `${title}/${author}/${ISBN}/${year}`;
