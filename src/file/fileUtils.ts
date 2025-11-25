@@ -18,8 +18,7 @@ const getInvalidRows = (rows: string[]): string[] => {
         const ISBN = parts[2];
         const year = parts[3];
 
-        if (isNaN(Number(ISBN)) || isNaN(Number(year))) return true;
-        if (!validateISBN(ISBN)) return true;
+        if (!validateISBN(ISBN) || isNaN(Number(year))) return true;
 
         return false;
     });
