@@ -1,8 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { print } from './utils.js';
-
-const parseRows = (input: string): string[] => input.trim().split('\n').filter(Boolean);
+import { parseRows, print } from '../utils.js';
 
 const extractYear = (row: string) => Number(row.split('/')[3] ?? 0);
 
@@ -20,8 +18,15 @@ const getInvalidRows = (rows: string[]): string[] => {
 
         const ISBN = parts[2];
         const year = parts[3];
+
         return isNaN(Number(ISBN)) || isNaN(Number(year));
     });
+};
+
+const formatRows = (rows: string[]): string => {
+    const sortedRows = dedupeAndSortRows(rows);
+
+    return sortedRows.join('\n') + '\n';
 };
 
 export const validateFile = (filePath: string) => {
@@ -85,8 +90,7 @@ export const getParsedRows = (filePath: string) => {
 
 export const rewriteFile = (filePath: string, rows: string[]): void => {
     try {
-        const sortedRows = dedupeAndSortRows(rows);
-        const newData = sortedRows.join('\n') + '\n';
+        const newData = formatRows(rows);
 
         fs.writeFileSync(filePath, newData);
     } catch (err) {
@@ -96,12 +100,11 @@ export const rewriteFile = (filePath: string, rows: string[]): void => {
 
 export const updateFile = (filePath: string, newRow: string): void => {
     try {
-        const currentParsedRows = getParsedRows(filePath);
+        const parsedRows = getParsedRows(filePath);
 
-        currentParsedRows.push(newRow);
+        parsedRows.push(newRow);
 
-        const sortedRows = dedupeAndSortRows(currentParsedRows);
-        const newData = sortedRows.join('\n') + '\n';
+        const newData = formatRows(parsedRows);
 
         fs.writeFileSync(filePath, newData);
     } catch (err) {

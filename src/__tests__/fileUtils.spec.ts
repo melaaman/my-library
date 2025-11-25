@@ -1,6 +1,6 @@
 import fs from 'fs';
 import { Mock } from 'vitest';
-import { dedupeAndSortRows, getParsedRows, validateFile, validateRows } from '../fileUtils.js';
+import { dedupeAndSortRows, getParsedRows, validateFile, validateRows } from '../file/fileUtils.js';
 
 const HOBBIT = 'The Hobbit/J.R.R. Tolkien/9780261103344/1937';
 const PRIDE_AND_PREJUDICE = 'Pride and Prejudice/Jane Austen/9781503290563/1813';

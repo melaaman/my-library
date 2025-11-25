@@ -1,4 +1,5 @@
-import { getParsedRows, rewriteFile, validateFile, validateRows } from './fileUtils.js';
+import { startCli } from './cli/cli.js';
+import { getParsedRows, rewriteFile, validateFile, validateRows } from './file/fileUtils.js';
 
 const filePath = process.argv[2];
 const isFileValid = validateFile(filePath);
@@ -15,3 +16,5 @@ if (!areRowsValid) {
 }
 
 rewriteFile(filePath, rows);
+
+startCli(filePath);
